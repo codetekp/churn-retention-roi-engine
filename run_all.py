@@ -129,7 +129,6 @@ def print_summary(metrics, bench, roi, best_key, lr_top, tests, elapsed) -> None
     c = metrics["cleaning"]
     best = metrics["models"][best_key]
     strat = roi[best_key]["strategies"]
-    default, optimized = strat.iloc[1], strat.iloc[2]
 
     bar = "=" * 78
     print(f"\n{bar}\n  CUSTOMER CHURN & RETENTION ROI ENGINE - FINAL METRICS\n{bar}")
@@ -168,31 +167,6 @@ def print_summary(metrics, bench, roi, best_key, lr_top, tests, elapsed) -> None
           "(tenure, tenure_bucket, TotalCharges, services) share credit")
     print(f"\nTests     : {'PASS' if tests[0] else 'FAIL'} - {tests[1]}")
     print(f"Runtime   : {elapsed:.1f}s | artifacts in outputs/")
-
-    def usd(x):
-        return f"-${abs(x):,.0f}" if x < 0 else f"${x:,.0f}"
-
-    blanket = strat.iloc[3]
-    sens_df = roi[best_key]["sensitivity"]
-    swing = sens_df.loc[sens_df["gain_usd"].idxmax()]  # where threshold tuning matters most
-    n_tests = tests[1].split(" passed")[0] if "passed" in tests[1] else "the"
-    print(f"\nCV-ready bullets\n{'-' * 16}")
-    print(f"- Built a leakage-safe scikit-learn churn pipeline on {c['rows_out']:,} customers; "
-          f"{best['name'].split(' (')[0]} reached {best['test']['roc_auc']:.3f} test ROC-AUC / "
-          f"{best['test']['pr_auc']:.3f} PR-AUC (5-fold CV {best['cv_mean']['roc_auc']:.3f}), "
-          f"catching {optimized['recall']:.0%} of churners.")
-    lift = optimized["lift_vs_default_pct"]
-    if abs(lift) < 3:
-        vs_default = f"roughly matched the 0.50 default ({lift:+.1f}%)"
-    else:
-        vs_default = f"{'beat' if lift > 0 else 'trailed'} the 0.50 default by {abs(lift):.1f}%"
-    print(f"- Converted churn scores into a profit-based retention policy: "
-          f"{usd(optimized['net_profit'])} net on {metrics['n_test']:,} held-out customers vs "
-          f"{usd(blanket['net_profit'])} for blanket offers; the OOF-tuned threshold {vs_default} "
-          f"at $50/offer, and at ${swing['offer_cost']:.0f}/offer turns "
-          f"{usd(swing['net_default_050'])} into {usd(swing['net_roi_optimized'])}.")
-    print(f"- Shipped {n_tests} pytest checks (leakage, data quality, reproducibility, ROI) "
-          f"and a Streamlit risk & offer calculator.")
     print(bar)
 
 

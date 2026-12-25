@@ -109,7 +109,7 @@ with tab1:
     t_opt = M["models"][model_key]["roi_threshold"]
     pc = go.Figure()
     for split, name, color in [("oof_train", "Train (out-of-fold) — used to pick threshold", GREY),
-                               ("test", "Test — honest evaluation", BLUE)]:
+                               ("test", "Test — held-out evaluation", BLUE)]:
         s = sw[sw["split"] == split]
         n = M["n_train"] if split == "oof_train" else M["n_test"]
         pc.add_scatter(x=s["threshold"], y=s["net_profit"] / n * 1000, name=name, line_color=color)

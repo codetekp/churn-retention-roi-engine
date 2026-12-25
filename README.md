@@ -97,11 +97,10 @@ With Logistic Regression the tuned threshold (0.49) gives $23,770 vs $23,710 at 
    churn-raising signals in both models, and electronic-check payers churn more. Bundling security/support into the offer is cheap insurance.
 4. **Blanket campaigns lose money.** Sending everyone $50 nets −$3,130 because 73.5% of offers go to
    people who would have stayed. Model-based targeting turns that into about +$25k on 1,409 customers.
-5. **At $50, 0.50 is already near-optimal, and the honest result shows it.** Break-even precision
+5. **At $50, 0.50 is already near-optimal.** Break-even precision
    (50 / (0.4 × 450) = 27.8%) is almost exactly the churn rate (26.5%). With `class_weight='balanced'`,
    a 0.50 score corresponds to roughly that base rate, so the default sits near the profit peak. The
-   threshold tuned on train (0.47) landed 1.7% below 0.50 on test. That's a small loss, not a gain, and I report
-   it as such. The sweep earns its place when assumptions change: at $100 per offer, 0.50 *loses* $2,860
+   threshold tuned on train (0.47) landed 1.7% below 0.50 on test. That's a small loss, not a gain. The sweep earns its place when assumptions change: at $100 per offer, 0.50 *loses* $2,860
    while the tuned 0.71 *earns* $5,460.
 
 ## Design trade-offs
@@ -110,7 +109,7 @@ With Logistic Regression the tuned threshold (0.49) gives $23,770 vs $23,710 at 
 |---|---|---|
 | Split **before** any imputation, scaling or encoding; everything in one `Pipeline` | Test rows never influence learned statistics; CV refits the preprocessing per fold | Slightly more code than `df.fillna()` |
 | Feature engineering before the split | All 3 features are row-wise (no means or counts across rows), so they cannot leak | Any future aggregate feature must move inside the Pipeline |
-| Logistic Regression + shallow Random Forest only | Both explainable in an interview; LR gives signed, additive effects | Gradient boosting might add ~0.01 AUC |
+| Logistic Regression + shallow Random Forest only | Both are easy to explain to stakeholders; LR gives signed, additive effects | Gradient boosting might add ~0.01 AUC |
 | `class_weight='balanced'` | Recall on churners matters more than accuracy | Scores are not calibrated probabilities, so decisions use the tuned threshold, not raw EV |
 | Threshold picked on **out-of-fold train** predictions | Test set stays a clean, single-use estimate | OOF/test mismatch: 0.47 chosen vs 0.55 best in hindsight on test |
 | RF depth picked by 5-fold CV over {4, 6, 8, 10} (8 won, 0.848) | Shallow trees with `min_samples_leaf=10` keep the train−test gap at 0.045 | The same folds are reused for OOF scores, so the RF CV estimate is slightly optimistic |
