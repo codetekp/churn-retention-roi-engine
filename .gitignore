@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+outputs/
+.claude/
+
+# Datasets stay local: download the Kaggle CSV yourself (see README)
+data/raw/*
+!data/raw/.gitkeep
